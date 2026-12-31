@@ -276,7 +276,7 @@
 
         try {
           const imgBlob = await dataUrlToBlob(state.currentDataUrl);
-          const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
           const removeBackground = mod.removeBackground || mod.default;
 
           const outBlob = await removeBackground(imgBlob, {
