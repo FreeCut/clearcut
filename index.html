@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ClearCut — Free AI Background Remover & Editor</title>
+  <title>ClearCut — Free AI Image Editor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -17,214 +17,155 @@
       background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
       background-color: #ffffff;
     }
-    input[type="range"] {
-      accent-color: #4f46e5;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+<body class="bg-slate-100 text-slate-900 h-[100dvh] flex flex-col font-sans antialiased overflow-hidden">
 
-  <!-- Minimal Top Nav -->
-  <header class="w-full bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-          <i data-lucide="scissors" class="w-4 h-4"></i>
-        </div>
-        <span class="font-bold text-lg tracking-tight">ClearCut</span>
+  <!-- Top Header -->
+  <header class="w-full bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
       </div>
-      <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">
-        100% Free & Private
-      </span>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">ClearCut AI</h1>
+        <p class="text-[11px] text-emerald-600 font-medium leading-tight">● Online • 100% Free & Private</p>
+      </div>
     </div>
+    <button id="reset-chat-btn" type="button" class="text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full">
+      New Photo
+    </button>
   </header>
 
-  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col">
+  <!-- Chat Message Feed -->
+  <main id="chat-feed" class="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-3 max-w-2xl w-full mx-auto"></main>
 
-    <!-- Upload / Hero Screen -->
-    <section id="hero-section" class="flex-1 flex flex-col items-center justify-center text-center py-8">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-3">
-        Free AI Background Remover & Editor.
-      </h1>
-      <p class="text-slate-600 text-base sm:text-lg max-w-md mb-8">
-        100% Free. Unlimited. No Watermarks. Runs privately on your device.
-      </p>
+  <!-- Bottom Action & Input Bar -->
+  <footer class="bg-white border-t border-slate-200 px-3 pt-2 pb-3 shrink-0 z-20">
+    <div class="max-w-2xl mx-auto flex flex-col gap-2">
 
-      <div id="upload-box" class="w-full max-w-md cursor-pointer bg-white border-2 border-dashed border-indigo-300 hover:border-indigo-500 rounded-2xl p-8 flex flex-col items-center gap-3 shadow-sm transition active:scale-[0.98]">
-        <div class="w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
-          <i data-lucide="upload-cloud" class="w-7 h-7"></i>
-        </div>
-        <div>
-          <p class="font-semibold text-slate-900 text-base">Tap to upload a photo</p>
-          <p class="text-xs text-slate-500 mt-1">JPG, PNG, WebP • Processed locally</p>
-        </div>
+      <!-- Quick Action Pills -->
+      <div id="action-bar" class="hidden flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cmd="remove-bg" class="cmd-pill shrink-0 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5 active:scale-95">
+          ✨ Remove BG
+        </button>
+        <button data-cmd="crop-1-1" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          Crop 1:1
+        </button>
+        <button data-cmd="crop-9-16" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          Crop 9:16
+        </button>
+        <button data-cmd="crop-4-5" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          Crop 4:5
+        </button>
+        <button data-cmd="filter-pop" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          Auto Pop
+        </button>
+        <button data-cmd="filter-bw" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          B&W
+        </button>
+        <button data-cmd="download" class="cmd-pill shrink-0 bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1 active:scale-95">
+          ⬇ Download PNG
+        </button>
+      </div>
+
+      <!-- Chat Composer -->
+      <div class="flex items-center gap-2">
         <input id="file-input" type="file" accept="image/*" class="hidden" />
-      </div>
-
-      <p id="status-msg" class="text-xs text-indigo-600 mt-3 min-h-[18px]"></p>
-
-      <button id="sample-btn" type="button" class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-4 py-2 rounded-full transition">
-        <i data-lucide="sparkles" class="w-4 h-4"></i>
-        Try a Sample Image
-      </button>
-    </section>
-
-    <!-- Editor Workspace -->
-    <section id="editor-section" class="hidden flex-1 flex flex-col gap-4">
-
-      <!-- Top Actions -->
-      <div class="flex items-center justify-between gap-2">
-        <button id="new-photo-btn" type="button" class="text-sm font-medium text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> New
+        <button id="upload-btn" type="button" class="w-10 h-10 shrink-0 rounded-full bg-indigo-600 text-white flex items-center justify-center active:scale-95" title="Upload photo">
+          <i data-lucide="image-plus" class="w-5 h-5"></i>
         </button>
 
-        <button id="compare-btn" type="button" class="text-sm font-medium text-slate-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 select-none active:bg-slate-100">
-          <i data-lucide="split-square-horizontal" class="w-4 h-4"></i>
-          <span id="compare-label">Hold for Before</span>
+        <input id="chat-input" type="text" placeholder="Type a command (e.g. remove bg, crop 9:16, bw)..."
+          class="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white" />
+
+        <button id="send-btn" type="button" class="w-10 h-10 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center active:scale-95">
+          <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </div>
-
-      <!-- Canvas Preview Area -->
-      <div class="relative w-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm transparency-grid flex items-center justify-center min-h-[280px] max-h-[55vh] bg-white">
-        <canvas id="preview-canvas" class="max-w-full max-h-[55vh] object-contain"></canvas>
-
-        <!-- Loading Overlay -->
-        <div id="loading-overlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
-          <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
-          <p id="loading-title" class="font-semibold text-slate-900 text-sm">Loading AI engine in your browser...</p>
-          <p id="loading-subtitle" class="text-xs text-slate-500 mt-1">First time takes ~5–10 seconds</p>
-          <div class="w-full max-w-xs h-2 bg-slate-200 rounded-full overflow-hidden mt-3">
-            <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 15%"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Download CTA -->
-      <button id="download-btn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-sm inline-flex items-center justify-center gap-2 transition">
-        <i data-lucide="download" class="w-5 h-5"></i>
-        Download PNG (No Watermark)
-      </button>
-
-      <!-- Bottom Thumb-Friendly Toolbar -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <!-- Tab Bar -->
-        <div class="grid grid-cols-3 border-b border-slate-200 text-xs sm:text-sm font-medium">
-          <button data-tab="bg" type="button" class="tab-btn py-3 flex items-center justify-center gap-1.5 text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50/40">
-            <i data-lucide="wand-2" class="w-4 h-4"></i> AI Remove BG
-          </button>
-          <button data-tab="crop" type="button" class="tab-btn py-3 flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800">
-            <i data-lucide="crop" class="w-4 h-4"></i> Crop
-          </button>
-          <button data-tab="filters" type="button" class="tab-btn py-3 flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Filters
-          </button>
-        </div>
-
-        <!-- Tab Panels -->
-        <div class="p-4">
-          <!-- AI Remove BG Panel -->
-          <div id="panel-bg" class="tab-panel flex flex-col gap-4">
-            <button id="remove-bg-btn" type="button" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl inline-flex items-center justify-center gap-2 transition active:scale-[0.99]">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              Remove Background with AI
-            </button>
-
-            <div>
-              <p class="text-xs font-medium text-slate-500 mb-2">Background Fill</p>
-              <div class="flex flex-wrap gap-2">
-                <button data-bg="transparent" type="button" class="bg-preset w-10 h-10 rounded-lg border-2 border-indigo-600 transparency-grid" title="Transparent"></button>
-                <button data-bg="#ffffff" type="button" class="bg-preset w-10 h-10 rounded-lg border border-slate-300 bg-white" title="White"></button>
-                <button data-bg="#0f172a" type="button" class="bg-preset w-10 h-10 rounded-lg border border-slate-300 bg-slate-900" title="Black"></button>
-                <button data-bg="gradient-1" type="button" class="bg-preset w-10 h-10 rounded-lg border border-slate-300" style="background: linear-gradient(135deg, #a5b4fc, #f9a8d4);" title="Pastel"></button>
-                <button data-bg="gradient-2" type="button" class="bg-preset w-10 h-10 rounded-lg border border-slate-300" style="background: linear-gradient(135deg, #fde68a, #fca5a5);" title="Sunset"></button>
-                <button data-bg="gradient-3" type="button" class="bg-preset w-10 h-10 rounded-lg border border-slate-300" style="background: linear-gradient(135deg, #6ee7b7, #3b82f6);" title="Ocean"></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Crop Panel -->
-          <div id="panel-crop" class="tab-panel hidden">
-            <p class="text-xs font-medium text-slate-500 mb-2">Aspect Ratio Presets</p>
-            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-              <button data-ratio="original" type="button" class="ratio-btn py-2.5 px-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-semibold">Original</button>
-              <button data-ratio="1:1" type="button" class="ratio-btn py-2.5 px-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold">1:1 Square</button>
-              <button data-ratio="9:16" type="button" class="ratio-btn py-2.5 px-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold">9:16 Reels</button>
-              <button data-ratio="4:5" type="button" class="ratio-btn py-2.5 px-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold">4:5 IG Post</button>
-              <button data-ratio="16:9" type="button" class="ratio-btn py-2.5 px-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold">16:9 Wide</button>
-            </div>
-          </div>
-
-          <!-- Filters Panel -->
-          <div id="panel-filters" class="tab-panel hidden flex flex-col gap-3">
-            <div>
-              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                <span>Brightness</span><span id="val-brightness">100%</span>
-              </div>
-              <input id="filter-brightness" type="range" min="30" max="200" value="100" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                <span>Contrast</span><span id="val-contrast">100%</span>
-              </div>
-              <input id="filter-contrast" type="range" min="30" max="200" value="100" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                <span>Saturation</span><span id="val-saturation">100%</span>
-              </div>
-              <input id="filter-saturation" type="range" min="0" max="200" value="100" class="w-full" />
-            </div>
-            <button id="reset-filters-btn" type="button" class="self-end text-xs font-medium text-indigo-600 hover:underline mt-1">
-              Reset Filters
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="w-full py-5 text-center text-xs text-slate-500">
-    Your photos never leave your device. 100% private & free forever.
+    </div>
   </footer>
 
   <script>
-    try {
-      if (window.lucide) window.lucide.createIcons();
-    } catch (e) {
-      console.warn('Icons failed to load:', e);
-    }
+    try { if (window.lucide) window.lucide.createIcons(); } catch (e) {}
+
+    const chatFeed = document.getElementById('chat-feed');
+    const actionBar = document.getElementById('action-bar');
+    const fileInput = document.getElementById('file-input');
+    const chatInput = document.getElementById('chat-input');
 
     const state = {
-      originalImg: null,
-      activeImg: null,
-      bgFill: 'transparent',
-      ratio: 'original',
-      brightness: 100,
-      contrast: 100,
-      saturation: 100,
-      showingBefore: false,
-      isBgRemoved: false
+      currentDataUrl: null,
+      busy: false
     };
 
-    const heroSection = document.getElementById('hero-section');
-    const editorSection = document.getElementById('editor-section');
-    const uploadBox = document.getElementById('upload-box');
-    const fileInput = document.getElementById('file-input');
-    const statusMsg = document.getElementById('status-msg');
-    const canvas = document.getElementById('preview-canvas');
-    const ctx = canvas.getContext('2d');
-    const loadingOverlay = document.getElementById('loading-overlay');
-    const loadingTitle = document.getElementById('loading-title');
-    const progressBar = document.getElementById('progress-bar');
-
-    uploadBox.addEventListener('click', () => fileInput.click());
-
-    function setStatus(msg) {
-      statusMsg.textContent = msg;
+    function scrollToBottom() {
+      setTimeout(() => { chatFeed.scrollTop = chatFeed.scrollHeight; }, 50);
     }
 
-    function downscaleImage(img) {
-      const maxDim = 1500;
+    function addMessage({ sender = 'bot', text = '', imgUrl = null, isTransparent = false, showSampleBtn = false, showDownloadBtn = false }) {
+      const wrap = document.createElement('div');
+      wrap.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'bg-indigo-600 text-white rounded-2xl rounded-br-md px-3.5 py-2.5 max-w-[85%] shadow-sm text-sm'
+        : 'bg-white text-slate-800 border border-slate-200 rounded-2xl rounded-bl-md px-3.5 py-2.5 max-w-[88%] shadow-sm text-sm';
+
+      if (text) {
+        const p = document.createElement('p');
+        p.className = 'leading-relaxed';
+        p.textContent = text;
+        bubble.appendChild(p);
+      }
+
+      if (imgUrl) {
+        const imgBox = document.createElement('div');
+        imgBox.className = 'mt-2 rounded-xl overflow-hidden border border-slate-200 ' + (isTransparent ? 'transparency-grid' : 'bg-slate-50');
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.className = 'max-h-72 w-auto mx-auto object-contain';
+        imgBox.appendChild(img);
+        bubble.appendChild(imgBox);
+      }
+
+      if (showSampleBtn) {
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'mt-3 flex flex-wrap gap-2';
+
+        const upBtn = document.createElement('button');
+        upBtn.className = 'bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full';
+        upBtn.textContent = '📷 Upload a Photo';
+        upBtn.onclick = () => fileInput.click();
+
+        const sampleBtn = document.createElement('button');
+        sampleBtn.className = 'bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full';
+        sampleBtn.textContent = '✨ Try Sample Image';
+        sampleBtn.onclick = loadSampleImage;
+
+        btnWrap.appendChild(upBtn);
+        btnWrap.appendChild(sampleBtn);
+        bubble.appendChild(btnWrap);
+      }
+
+      if (showDownloadBtn && imgUrl) {
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-xl';
+        dlBtn.textContent = '⬇ Download PNG (No Watermark)';
+        dlBtn.onclick = () => downloadDataUrl(imgUrl);
+        bubble.appendChild(dlBtn);
+      }
+
+      wrap.appendChild(bubble);
+      chatFeed.appendChild(wrap);
+      scrollToBottom();
+      return bubble;
+    }
+
+    function downscaleToDataUrl(img) {
+      const maxDim = 1024;
       let width = img.naturalWidth || img.width;
       let height = img.naturalHeight || img.height;
       if (width > maxDim || height > maxDim) {
@@ -236,189 +177,215 @@
           height = maxDim;
         }
       }
-      const off = document.createElement('canvas');
-      off.width = width;
-      off.height = height;
-      off.getContext('2d').drawImage(img, 0, 0, width, height);
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      c.getContext('2d').drawImage(img, 0, 0, width, height);
+      return c.toDataURL('image/png');
+    }
+
+    function loadImageObj(src) {
       return new Promise((resolve, reject) => {
-        const scaled = new Image();
-        scaled.onload = () => resolve(scaled);
-        scaled.onerror = reject;
-        scaled.src = off.toDataURL('image/png');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
       });
     }
 
-    function openEditor(img) {
-      setStatus('');
-      state.originalImg = img;
-      state.activeImg = img;
-      state.isBgRemoved = false;
-      state.bgFill = 'transparent';
-      state.ratio = 'original';
-      state.brightness = 100;
-      state.contrast = 100;
-      state.saturation = 100;
-      syncInputs();
-      heroSection.classList.add('hidden');
-      editorSection.classList.remove('hidden');
-      renderCanvas();
+    async function dataUrlToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return await res.blob();
     }
 
-    function syncInputs() {
-      document.getElementById('filter-brightness').value = state.brightness;
-      document.getElementById('filter-contrast').value = state.contrast;
-      document.getElementById('filter-saturation').value = state.saturation;
-      document.getElementById('val-brightness').textContent = state.brightness + '%';
-      document.getElementById('val-contrast').textContent = state.contrast + '%';
-      document.getElementById('val-saturation').textContent = state.saturation + '%';
+    function downloadDataUrl(url) {
+      const a = document.createElement('a');
+      a.download = 'clearcut-edited.png';
+      a.href = url;
+      a.click();
     }
 
-    function getCropRect(imgW, imgH, ratioStr) {
-      if (ratioStr === 'original') return { sx: 0, sy: 0, sw: imgW, sh: imgH };
-      const [rw, rh] = ratioStr.split(':').map(Number);
-      const targetRatio = rw / rh;
-      const imgRatio = imgW / imgH;
-      let sw = imgW, sh = imgH, sx = 0, sy = 0;
-      if (imgRatio > targetRatio) {
-        sw = Math.round(imgH * targetRatio);
-        sx = Math.round((imgW - sw) / 2);
-      } else {
-        sh = Math.round(imgW / targetRatio);
-        sy = Math.round((imgH - sh) / 2);
-      }
-      return { sx, sy, sw, sh };
+    function welcome() {
+      chatFeed.innerHTML = '';
+      state.currentDataUrl = null;
+      actionBar.classList.add('hidden');
+      addMessage({
+        sender: 'bot',
+        text: "Hey! I'm ClearCut, your free AI photo editor. Everything runs privately on your phone with zero watermarks. Send me a photo to get started!",
+        showSampleBtn: true
+      });
     }
 
-    function renderCanvas() {
-      const source = state.showingBefore ? state.originalImg : state.activeImg;
-      if (!source) return;
-
-      const { sx, sy, sw, sh } = getCropRect(source.width, source.height, state.ratio);
-      canvas.width = sw;
-      canvas.height = sh;
-      ctx.clearRect(0, 0, sw, sh);
-
-      if (!state.showingBefore && state.bgFill !== 'transparent') {
-        if (state.bgFill === 'gradient-1') {
-          const g = ctx.createLinearGradient(0, 0, sw, sh);
-          g.addColorStop(0, '#a5b4fc'); g.addColorStop(1, '#f9a8d4');
-          ctx.fillStyle = g;
-        } else if (state.bgFill === 'gradient-2') {
-          const g = ctx.createLinearGradient(0, 0, sw, sh);
-          g.addColorStop(0, '#fde68a'); g.addColorStop(1, '#fca5a5');
-          ctx.fillStyle = g;
-        } else if (state.bgFill === 'gradient-3') {
-          const g = ctx.createLinearGradient(0, 0, sw, sh);
-          g.addColorStop(0, '#6ee7b7'); g.addColorStop(1, '#3b82f6');
-          ctx.fillStyle = g;
-        } else {
-          ctx.fillStyle = state.bgFill;
-        }
-        ctx.fillRect(0, 0, sw, sh);
-      }
-
-      if (!state.showingBefore) {
-        ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
-      } else {
-        ctx.filter = 'none';
-      }
-
-      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, sw, sh);
-      ctx.filter = 'none';
+    function setActiveImage(dataUrl, userLabel = 'Uploaded photo') {
+      state.currentDataUrl = dataUrl;
+      addMessage({ sender: 'user', text: userLabel, imgUrl: dataUrl });
+      actionBar.classList.remove('hidden');
+      addMessage({
+        sender: 'bot',
+        text: "Got it! Tap any quick action below (or type a command like 'remove bg', 'crop 9:16', 'pop', or 'bw')."
+      });
     }
 
-    // File Upload using FileReader (most reliable on Android Chrome)
+    function loadSampleImage() {
+      const status = addMessage({ sender: 'bot', text: 'Loading sample image...' });
+      loadImageObj('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80')
+        .then(img => {
+          status.parentElement.remove();
+          setActiveImage(downscaleToDataUrl(img), 'Sample photo');
+        })
+        .catch(() => {
+          status.querySelector('p').textContent = 'Could not load the sample image. Please check your connection or upload a photo.';
+        });
+    }
+
+    document.getElementById('upload-btn').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      setStatus('Opening photo...');
       const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          try {
-            const scaled = await downscaleImage(img);
-            openEditor(scaled);
-          } catch (err) {
-            setStatus('Error processing photo: ' + err.message);
-          }
-        };
-        img.onerror = () => setStatus('Could not decode this image format. Try a JPG or PNG.');
-        img.src = reader.result;
-      };
-      reader.onerror = () => setStatus('Could not read the selected file.');
-      reader.readAsDataURL(file);
-    });
-
-    // Sample Image
-    document.getElementById('sample-btn').addEventListener('click', () => {
-      setStatus('Loading sample image...');
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = async () => {
+      reader.onload = async () => {
         try {
-          const scaled = await downscaleImage(img);
-          openEditor(scaled);
+          const img = await loadImageObj(reader.result);
+          setActiveImage(downscaleToDataUrl(img), 'Here is my photo');
         } catch (err) {
-          setStatus('Error loading sample: ' + err.message);
+          addMessage({ sender: 'bot', text: 'Could not open that image. Please try a JPG or PNG.' });
         }
       };
-      img.onerror = () => setStatus('Could not load sample image. Check your internet connection.');
-      img.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&q=80';
-    });
-
-    // New Photo
-    document.getElementById('new-photo-btn').addEventListener('click', () => {
-      editorSection.classList.add('hidden');
-      heroSection.classList.remove('hidden');
+      reader.readAsDataURL(file);
       fileInput.value = '';
-      setStatus('');
     });
 
-    // Before / After Hold
-    const compareBtn = document.getElementById('compare-btn');
-    const showBefore = () => { state.showingBefore = true; renderCanvas(); };
-    const showAfter = () => { state.showingBefore = false; renderCanvas(); };
-    compareBtn.addEventListener('mousedown', showBefore);
-    compareBtn.addEventListener('mouseup', showAfter);
-    compareBtn.addEventListener('mouseleave', showAfter);
-    compareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showBefore(); });
-    compareBtn.addEventListener('touchend', showAfter);
+    async function runCommand(cmd) {
+      if (!state.currentDataUrl) {
+        addMessage({ sender: 'bot', text: 'Upload a photo first using the blue + button below!' });
+        return;
+      }
+      if (state.busy) return;
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn py-3 flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800';
+      if (cmd === 'download') {
+        downloadDataUrl(state.currentDataUrl);
+        addMessage({ sender: 'bot', text: 'Saved your PNG with no watermark! ✅' });
+        return;
+      }
+
+      if (cmd === 'remove-bg') {
+        state.busy = true;
+        addMessage({ sender: 'user', text: 'Remove the background' });
+        const statusBubble = addMessage({ sender: 'bot', text: 'Loading AI engine in your browser... (first time takes ~10–20s on mobile)' });
+        const p = statusBubble.querySelector('p');
+
+        try {
+          const imgBlob = await dataUrlToBlob(state.currentDataUrl);
+          const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+          const removeBackground = mod.removeBackground || mod.default;
+
+          const outBlob = await removeBackground(imgBlob, {
+            publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',
+            model: 'small',
+            device: 'cpu',
+            progress: (key, cur, tot) => {
+              if (tot > 0) {
+                const pct = Math.min(99, Math.round((cur / tot) * 100));
+                p.textContent = key.includes('fetch')
+                  ? `Downloading AI model (${pct}%)...`
+                  : `Removing background (${pct}%)...`;
+              }
+            }
+          });
+
+          const outUrl = URL.createObjectURL(outBlob);
+          const img = await loadImageObj(outUrl);
+          const finalUrl = downscaleToDataUrl(img);
+          URL.revokeObjectURL(outUrl);
+
+          state.currentDataUrl = finalUrl;
+          statusBubble.parentElement.remove();
+          addMessage({
+            sender: 'bot',
+            text: 'Done! Background removed:',
+            imgUrl: finalUrl,
+            isTransparent: true,
+            showDownloadBtn: true
+          });
+        } catch (err) {
+          console.error(err);
+          p.textContent = 'Background removal stopped: ' + (err && err.message ? err.message : String(err));
+        } finally {
+          state.busy = false;
+        }
+        return;
+      }
+
+      if (cmd.startsWith('crop-')) {
+        const map = { 'crop-1-1': [1, 1, '1:1'], 'crop-9-16': [9, 16, '9:16'], 'crop-4-5': [4, 5, '4:5'] };
+        const [rw, rh, label] = map[cmd];
+        addMessage({ sender: 'user', text: `Crop to ${label}` });
+        const img = await loadImageObj(state.currentDataUrl);
+        const targetRatio = rw / rh;
+        const imgRatio = img.width / img.height;
+        let sw = img.width, sh = img.height, sx = 0, sy = 0;
+        if (imgRatio > targetRatio) {
+          sw = Math.round(img.height * targetRatio);
+          sx = Math.round((img.width - sw) / 2);
+        } else {
+          sh = Math.round(img.width / targetRatio);
+          sy = Math.round((img.height - sh) / 2);
+        }
+        const c = document.createElement('canvas');
+        c.width = sw; c.height = sh;
+        c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        state.currentDataUrl = c.toDataURL('image/png');
+        addMessage({ sender: 'bot', text: `Cropped to ${label}:`, imgUrl: state.currentDataUrl, isTransparent: true, showDownloadBtn: true });
+        return;
+      }
+
+      if (cmd === 'filter-pop' || cmd === 'filter-bw') {
+        const isBW = cmd === 'filter-bw';
+        addMessage({ sender: 'user', text: isBW ? 'Make it black & white' : 'Enhance colors (Auto Pop)' });
+        const img = await loadImageObj(state.currentDataUrl);
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.filter = isBW ? 'grayscale(100%) contrast(115%)' : 'brightness(108%) contrast(112%) saturate(122%)';
+        ctx.drawImage(img, 0, 0);
+        state.currentDataUrl = c.toDataURL('image/png');
+        addMessage({
+          sender: 'bot',
+          text: isBW ? 'Applied Black & White filter:' : 'Enhanced brightness, contrast & color:',
+          imgUrl: state.currentDataUrl,
+          isTransparent: true,
+          showDownloadBtn: true
         });
-        btn.className = 'tab-btn py-3 flex items-center justify-center gap-1.5 text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50/40';
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('panel-' + target).classList.remove('hidden');
-      });
+      }
+    }
+
+    document.querySelectorAll('.cmd-pill').forEach(btn => {
+      btn.addEventListener('click', () => runCommand(btn.dataset.cmd));
     });
 
-    // Background Presets
-    document.querySelectorAll('.bg-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.bgFill = btn.dataset.bg;
-        document.querySelectorAll('.bg-preset').forEach(b => b.classList.remove('border-2', 'border-indigo-600'));
-        btn.classList.add('border-2', 'border-indigo-600');
-        renderCanvas();
-      });
-    });
+    function handleChatSubmit() {
+      const raw = chatInput.value.trim();
+      if (!raw) return;
+      chatInput.value = '';
+      const q = raw.toLowerCase();
 
-    // Aspect Ratio Presets
-    document.querySelectorAll('.ratio-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.ratio = btn.dataset.ratio;
-        document.querySelectorAll('.ratio-btn').forEach(b => {
-          b.className = 'ratio-btn py-2.5 px-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold';
-        });
-        btn.className = 'ratio-btn py-2.5 px-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-semibold';
-        renderCanvas();
-      });
-    });
+      if (q.includes('remove') || q.includes('bg') || q.includes('background')) return runCommand('remove-bg');
+      if (q.includes('1:1') || q.includes('square')) return runCommand('crop-1-1');
+      if (q.includes('9:16') || q.includes('reel') || q.includes('tiktok')) return runCommand('crop-9-16');
+      if (q.includes('4:5') || q.includes('ig') || q.includes('insta')) return runCommand('crop-4-5');
+      if (q.includes('bw') || q.includes('black') || q.includes('gray')) return runCommand('filter-bw');
+      if (q.includes('pop') || q.includes('enhance') || q.includes('bright')) return runCommand('filter-pop');
+      if (q.includes('save') || q.includes('download')) return runCommand('download');
 
-    // Filters
-    ['brightness', 'contr
+      addMessage({ sender: 'user', text: raw });
+      addMessage({ sender: 'bot', text: "Try tapping one of the buttons below, or type: 'remove bg', 'crop 9:16', 'pop', 'bw', or 'download'." });
+    }
+
+    document.getElementById('send-btn').addEventListener('click', handleChatSubmit);
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleChatSubmit(); });
+    document.getElementById('reset-chat-btn').addEventListener('click', welcome);
+
+    welcome();
+  </script>
+</body>
+</html>
