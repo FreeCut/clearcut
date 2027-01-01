@@ -451,4 +451,62 @@
 
       if (state.currentDataUrl) {
         if (q.includes('white') && (q.includes('bg') || q.includes('back'))) return runCommand('white-bg');
-        if (q.includes('remove') || q.includes('cut out') || q.includes('cutout') || (q.includes('bg') && 
+        if (q.includes('remove') || q.includes('cut out') || q.includes('cutout') || (q.includes('bg') && !q.includes('why'))) return runCommand('remove-bg');
+        if (q.includes('1:1') || q.includes('square')) return runCommand('crop-1-1');
+        if (q.includes('9:16') || q.includes('reel') || q.includes('tiktok')) return runCommand('crop-9-16');
+        if (q.includes('4:5') || q.includes('insta')) return runCommand('crop-4-5');
+        if (q.includes('bw') || q.includes('black and white') || q.includes('black & white') || q.includes('gray')) return runCommand('filter-bw');
+        if (q.includes('pop') || q.includes('enhance') || q.includes('bright') || q.includes('too dark')) return runCommand('filter-pop');
+        if (q.includes('save') || q.includes('download') || q.includes('export')) return runCommand('download');
+      }
+
+      addMessage({ sender: 'user', text: raw });
+
+      if (state.llmPipe) {
+        const thinking = addMessage({ sender: 'bot', text: 'Thinking...' });
+        const p = thinking.querySelector('p');
+        try {
+          const messages = [
+            { role: 'system', content: 'You are ClearCut, a friendly, concise assistant inside a 100% free, private, browser-based AI image editor. Keep replies short (2-3 sentences).' },
+            { role: 'user', content: raw }
+          ];
+          const out = await state.llmPipe(messages, { max_new_tokens: 120, do_sample: true, temperature: 0.7 });
+          const gen = out && out[0] && out[0].generated_text;
+          const last = gen && gen.length ? gen[gen.length - 1] : null;
+          p.textContent = last && last.content ? last.content.trim() : "I'm not sure—try asking again or uploading a photo to edit!";
+        } catch (err) {
+          p.textContent = 'AI chat hit an error: ' + (err && err.message ? err.message : String(err));
+        }
+        return;
+      }
+
+      if (q.includes('free') || q.includes('cost') || q.includes('price') || q.includes('pay') || q.includes('watermark')) {
+        return addMessage({ sender: 'bot', text: 'ClearCut is 100% free, unlimited, and has zero watermarks—no account or subscription needed.' });
+      }
+      if (q.includes('private') || q.includes('safe') || q.includes('upload') || q.includes('server') || q.includes('store')) {
+        return addMessage({ sender: 'bot', text: 'Your photos never leave your device. Everything runs locally right inside your browser.' });
+      }
+      if (q.includes('black') || q.includes('rough') || q.includes('weird') || q.includes('bad') || q.includes('tip')) {
+        return addMessage({ sender: 'bot', text: "Transparent PNGs look black in most phone galleries! Tap '⬜ White BG' for a clean studio look. For best cutouts, use good lighting and avoid clear plastic bags." });
+      }
+      if (q.includes('hi') || q.includes('hello') || q.includes('hey')) {
+        return addMessage({ sender: 'bot', text: "Hey! Upload a photo using the blue + button to start editing, or tap 'Enable AI Chat' at the top if you want to chat freely with an AI." });
+      }
+      if (q.includes('help') || q.includes('what can you do') || q.includes('how')) {
+        return addMessage({ sender: 'bot', text: "I can remove backgrounds, add a white background, crop for TikTok/IG (1:1, 9:16, 4:5), enhance colors (Auto Pop), make photos B&W, and export watermark-free PNGs. Tap 'Enable AI Chat' at the top for open-ended AI chat!" });
+      }
+
+      addMessage({
+        sender: 'bot',
+        text: "I'm currently in Fast Mode! Try typing 'remove bg', 'white bg', 'crop 9:16', 'pop', 'bw', or ask about privacy/pricing—or tap 'Enable AI Chat' at the top to unlock the full AI model."
+      });
+    }
+
+    document.getElementById('send-btn').addEventListener('click', handleChatSubmit);
+    chatInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') handleChatSubmit(); });
+    document.getElementById('reset-chat-btn').addEventListener('click', welcome);
+
+    welcome();
+  </script>
+</body>
+</html>
