@@ -53,28 +53,28 @@
 
       <!-- Quick Action Pills -->
       <div id="action-bar" class="hidden flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button data-cmd="remove-bg" class="cmd-pill shrink-0 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5 active:scale-95">
+        <button data-cmd="remove-bg" type="button" class="cmd-pill shrink-0 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5 active:scale-95">
           ✨ Remove BG
         </button>
-        <button data-cmd="white-bg" class="cmd-pill shrink-0 bg-white text-slate-900 border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="white-bg" type="button" class="cmd-pill shrink-0 bg-white text-slate-900 border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           ⬜ White BG
         </button>
-        <button data-cmd="crop-1-1" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="crop-1-1" type="button" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           Crop 1:1
         </button>
-        <button data-cmd="crop-9-16" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="crop-9-16" type="button" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           Crop 9:16
         </button>
-        <button data-cmd="crop-4-5" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="crop-4-5" type="button" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           Crop 4:5
         </button>
-        <button data-cmd="filter-pop" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="filter-pop" type="button" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           Auto Pop
         </button>
-        <button data-cmd="filter-bw" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+        <button data-cmd="filter-bw" type="button" class="cmd-pill shrink-0 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           B&W
         </button>
-        <button data-cmd="download" class="cmd-pill shrink-0 bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1 active:scale-95">
+        <button data-cmd="download" type="button" class="cmd-pill shrink-0 bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1 active:scale-95">
           ⬇ Download PNG
         </button>
       </div>
@@ -86,7 +86,7 @@
           <i data-lucide="image-plus" class="w-5 h-5"></i>
         </button>
 
-        <input id="chat-input" type="text" placeholder="Ask anything or type a command (remove bg, white bg, crop 9:16)..."
+        <input id="chat-input" type="text" placeholder="Ask anything or type a command..."
           class="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white" />
 
         <button id="send-btn" type="button" class="w-10 h-10 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center active:scale-95">
@@ -114,10 +114,17 @@
     };
 
     function scrollToBottom() {
-      setTimeout(() => { chatFeed.scrollTop = chatFeed.scrollHeight; }, 50);
+      setTimeout(function () { chatFeed.scrollTop = chatFeed.scrollHeight; }, 50);
     }
 
-    function addMessage({ sender = 'bot', text = '', imgUrl = null, isTransparent = false, showSampleBtn = false, showDownloadBtn = false }) {
+    function addMessage(opts) {
+      const sender = opts.sender || 'bot';
+      const text = opts.text || '';
+      const imgUrl = opts.imgUrl || null;
+      const isTransparent = Boolean(opts.isTransparent);
+      const showSampleBtn = Boolean(opts.showSampleBtn);
+      const showDownloadBtn = Boolean(opts.showDownloadBtn);
+
       const wrap = document.createElement('div');
       wrap.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
 
@@ -148,14 +155,16 @@
         btnWrap.className = 'mt-3 flex flex-wrap gap-2';
 
         const upBtn = document.createElement('button');
+        upBtn.type = 'button';
         upBtn.className = 'bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-full';
         upBtn.textContent = '📷 Upload a Photo';
-        upBtn.onclick = () => fileInput.click();
+        upBtn.addEventListener('click', function () { fileInput.click(); });
 
         const sampleBtn = document.createElement('button');
+        sampleBtn.type = 'button';
         sampleBtn.className = 'bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full';
         sampleBtn.textContent = '✨ Try Sample Image';
-        sampleBtn.onclick = loadSampleImage;
+        sampleBtn.addEventListener('click', loadSampleImage);
 
         btnWrap.appendChild(upBtn);
         btnWrap.appendChild(sampleBtn);
@@ -164,9 +173,10 @@
 
       if (showDownloadBtn && imgUrl) {
         const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
         dlBtn.className = 'mt-2.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-xl';
         dlBtn.textContent = '⬇ Download PNG (No Watermark)';
-        dlBtn.onclick = () => downloadDataUrl(imgUrl);
+        dlBtn.addEventListener('click', function () { downloadDataUrl(imgUrl); });
         bubble.appendChild(dlBtn);
       }
 
@@ -196,10 +206,10 @@
     }
 
     function loadImageObj(src) {
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
+        img.onload = function () { resolve(img); };
         img.onerror = reject;
         img.src = src;
       });
@@ -228,9 +238,9 @@
       });
     }
 
-    function setActiveImage(dataUrl, userLabel = 'Uploaded photo') {
+    function setActiveImage(dataUrl, userLabel) {
       state.currentDataUrl = dataUrl;
-      addMessage({ sender: 'user', text: userLabel, imgUrl: dataUrl });
+      addMessage({ sender: 'user', text: userLabel || 'Uploaded photo', imgUrl: dataUrl });
       actionBar.classList.remove('hidden');
       addMessage({
         sender: 'bot',
@@ -241,17 +251,17 @@
     function loadSampleImage() {
       const status = addMessage({ sender: 'bot', text: 'Loading sample image...' });
       loadImageObj('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80')
-        .then(img => {
+        .then(function (img) {
           status.parentElement.remove();
           setActiveImage(downscaleToDataUrl(img), 'Sample photo');
         })
-        .catch(() => {
+        .catch(function () {
           status.querySelector('p').textContent = 'Could not load the sample image. Please check your connection or upload a photo.';
         });
     }
 
-    // Optional In-Browser LLM Loader (Qwen2.5-0.5B-Instruct via Transformers.js)
-    enableLlmBtn.addEventListener('click', async () => {
+    // Optional In-Browser LLM Loader
+    enableLlmBtn.addEventListener('click', async function () {
       if (state.llmPipe) {
         addMessage({ sender: 'bot', text: 'Full AI Chat is already active! Ask me anything.' });
         return;
@@ -268,12 +278,12 @@
       const p = statusBubble.querySelector('p');
 
       try {
-        const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
-        state.llmPipe = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+        const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
+        state.llmPipe = await mod.pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
           dtype: 'q4',
-          progress_callback: (info) => {
+          progress_callback: function (info) {
             if (info && typeof info.progress === 'number') {
-              p.textContent = `Downloading AI chat model (${Math.round(info.progress)}%)...`;
+              p.textContent = 'Downloading AI chat model (' + Math.round(info.progress) + '%)...';
             }
           }
         });
@@ -292,12 +302,12 @@
     });
 
     // File Upload
-    document.getElementById('upload-btn').addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => {
+    document.getElementById('upload-btn').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = async function () {
         try {
           const img = await loadImageObj(reader.result);
           setActiveImage(downscaleToDataUrl(img), 'Here is my photo');
@@ -352,12 +362,12 @@
             publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',
             model: 'medium',
             device: 'cpu',
-            progress: (key, cur, tot) => {
+            progress: function (key, cur, tot) {
               if (tot > 0) {
                 const pct = Math.min(99, Math.round((cur / tot) * 100));
                 p.textContent = key.includes('fetch')
-                  ? `Downloading AI model (${pct}%)...`
-                  : `Removing background (${pct}%)...`;
+                  ? 'Downloading AI model (' + pct + '%)...'
+                  : 'Removing background (' + pct + '%)...';
               }
             }
           });
@@ -371,7 +381,7 @@
           statusBubble.parentElement.remove();
           addMessage({
             sender: 'bot',
-            text: "Done! Background removed. Tip: tap '⬜ White BG' below if you want a clean studio background instead of transparent:",
+            text: "Done! Background removed. Tip: tap '⬜ White BG' below for a clean studio background instead of transparent:",
             imgUrl: finalUrl,
             isTransparent: true,
             showDownloadBtn: true
@@ -385,10 +395,11 @@
         return;
       }
 
-      if (cmd.startsWith('crop-')) {
+      if (cmd.indexOf('crop-') === 0) {
         const map = { 'crop-1-1': [1, 1, '1:1'], 'crop-9-16': [9, 16, '9:16'], 'crop-4-5': [4, 5, '4:5'] };
-        const [rw, rh, label] = map[cmd];
-        addMessage({ sender: 'user', text: `Crop to ${label}` });
+        const entry = map[cmd];
+        const rw = entry[0], rh = entry[1], label = entry[2];
+        addMessage({ sender: 'user', text: 'Crop to ' + label });
         const img = await loadImageObj(state.currentDataUrl);
         const targetRatio = rw / rh;
         const imgRatio = img.width / img.height;
@@ -404,7 +415,7 @@
         c.width = sw; c.height = sh;
         c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
         state.currentDataUrl = c.toDataURL('image/png');
-        addMessage({ sender: 'bot', text: `Cropped to ${label}:`, imgUrl: state.currentDataUrl, isTransparent: true, showDownloadBtn: true });
+        addMessage({ sender: 'bot', text: 'Cropped to ' + label + ':', imgUrl: state.currentDataUrl, isTransparent: true, showDownloadBtn: true });
         return;
       }
 
@@ -428,22 +439,16 @@
       }
     }
 
-    document.querySelectorAll('.cmd-pill').forEach(btn => {
-      btn.addEventListener('click', () => runCommand(btn.dataset.cmd));
+    document.querySelectorAll('.cmd-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () { runCommand(btn.dataset.cmd); });
     });
 
-    // Smart Local Router + Optional Full LLM Fallback
     async function handleChatSubmit() {
       const raw = chatInput.value.trim();
       if (!raw) return;
       chatInput.value = '';
       const q = raw.toLowerCase();
 
-      // 1. Editing command intent detection
       if (state.currentDataUrl) {
-        if ((q.includes('white') && (q.includes('bg') || q.includes('back')))) return runCommand('white-bg');
-        if (q.includes('remove') || q.includes('cut out') || q.includes('cutout') || (q.includes('bg') && !q.includes('why'))) return runCommand('remove-bg');
-        if (q.includes('1:1') || q.includes('square')) return runCommand('crop-1-1');
-        if (q.includes('9:16') || q.includes('reel') || q.includes('tiktok')) return runCommand('crop-9-16');
-        if (q.includes('4:5') || q.includes('insta')) return runCommand('crop-4-5');
-        if (q.includes('bw') || q.includes('black and white') || q.includes('black & white') || q.includes('gray'))
+        if (q.includes('white') && (q.includes('bg') || q.includes('back'))) return runCommand('white-bg');
+        if (q.includes('remove') || q.includes('cut out') || q.includes('cutout') || (q.includes('bg') && 
