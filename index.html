@@ -24,19 +24,24 @@
 <body class="bg-slate-100 text-slate-900 h-[100dvh] flex flex-col font-sans antialiased overflow-hidden">
 
   <!-- Top Header -->
-  <header class="w-full bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between shrink-0 z-20">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white">
+  <header class="w-full bg-white border-b border-slate-200 px-3 h-14 flex items-center justify-between shrink-0 z-20 gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white shrink-0">
         <i data-lucide="sparkles" class="w-4 h-4"></i>
       </div>
-      <div>
-        <h1 class="font-bold text-sm leading-tight">ClearCut AI</h1>
-        <p class="text-[11px] text-emerald-600 font-medium leading-tight">● Online • 100% Free & Private</p>
+      <div class="min-w-0">
+        <h1 class="font-bold text-sm leading-tight truncate">ClearCut AI</h1>
+        <p id="status-subtitle" class="text-[11px] text-emerald-600 font-medium leading-tight truncate">● Fast Mode • 100% Free</p>
       </div>
     </div>
-    <button id="reset-chat-btn" type="button" class="text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full">
-      New Photo
-    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="enable-llm-btn" type="button" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-full">
+        Enable AI Chat
+      </button>
+      <button id="reset-chat-btn" type="button" class="text-[11px] font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-full">
+        New
+      </button>
+    </div>
   </header>
 
   <!-- Chat Message Feed -->
@@ -50,6 +55,9 @@
       <div id="action-bar" class="hidden flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button data-cmd="remove-bg" class="cmd-pill shrink-0 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5 active:scale-95">
           ✨ Remove BG
+        </button>
+        <button data-cmd="white-bg" class="cmd-pill shrink-0 bg-white text-slate-900 border border-slate-300 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
+          ⬜ White BG
         </button>
         <button data-cmd="crop-1-1" class="cmd-pill shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-full active:scale-95">
           Crop 1:1
@@ -78,7 +86,7 @@
           <i data-lucide="image-plus" class="w-5 h-5"></i>
         </button>
 
-        <input id="chat-input" type="text" placeholder="Type a command (e.g. remove bg, crop 9:16, bw)..."
+        <input id="chat-input" type="text" placeholder="Ask anything or type a command (remove bg, white bg, crop 9:16)..."
           class="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:bg-white" />
 
         <button id="send-btn" type="button" class="w-10 h-10 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center active:scale-95">
@@ -95,10 +103,14 @@
     const actionBar = document.getElementById('action-bar');
     const fileInput = document.getElementById('file-input');
     const chatInput = document.getElementById('chat-input');
+    const enableLlmBtn = document.getElementById('enable-llm-btn');
+    const statusSubtitle = document.getElementById('status-subtitle');
 
     const state = {
       currentDataUrl: null,
-      busy: false
+      busy: false,
+      llmPipe: null,
+      llmLoading: false
     };
 
     function scrollToBottom() {
@@ -116,7 +128,7 @@
 
       if (text) {
         const p = document.createElement('p');
-        p.className = 'leading-relaxed';
+        p.className = 'leading-relaxed whitespace-pre-wrap';
         p.textContent = text;
         bubble.appendChild(p);
       }
@@ -211,7 +223,7 @@
       actionBar.classList.add('hidden');
       addMessage({
         sender: 'bot',
-        text: "Hey! I'm ClearCut, your free AI photo editor. Everything runs privately on your phone with zero watermarks. Send me a photo to get started!",
+        text: "Hey! I'm ClearCut, your free AI photo editor. Everything runs privately on your phone with zero watermarks.\n\nSend me a photo to edit, ask me any question, or tap 'Enable AI Chat' at the top for full free-form AI chat!",
         showSampleBtn: true
       });
     }
@@ -222,7 +234,7 @@
       actionBar.classList.remove('hidden');
       addMessage({
         sender: 'bot',
-        text: "Got it! Tap any quick action below (or type a command like 'remove bg', 'crop 9:16', 'pop', or 'bw')."
+        text: "Got it! Tap any quick action below (try 'Remove BG' then 'White BG' for crisp product shots) or just tell me what you want to do."
       });
     }
 
@@ -238,6 +250,48 @@
         });
     }
 
+    // Optional In-Browser LLM Loader (Qwen2.5-0.5B-Instruct via Transformers.js)
+    enableLlmBtn.addEventListener('click', async () => {
+      if (state.llmPipe) {
+        addMessage({ sender: 'bot', text: 'Full AI Chat is already active! Ask me anything.' });
+        return;
+      }
+      if (state.llmLoading) return;
+
+      state.llmLoading = true;
+      enableLlmBtn.textContent = 'Loading...';
+      statusSubtitle.textContent = '● Downloading AI model...';
+      const statusBubble = addMessage({
+        sender: 'bot',
+        text: 'Downloading the local AI chat model (~350MB, one-time download)... On fast Wi-Fi this takes ~30–40s. You can keep editing photos while it loads!'
+      });
+      const p = statusBubble.querySelector('p');
+
+      try {
+        const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
+        state.llmPipe = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+          dtype: 'q4',
+          progress_callback: (info) => {
+            if (info && typeof info.progress === 'number') {
+              p.textContent = `Downloading AI chat model (${Math.round(info.progress)}%)...`;
+            }
+          }
+        });
+        enableLlmBtn.textContent = 'AI Chat ✓';
+        enableLlmBtn.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-full';
+        statusSubtitle.textContent = '● Full AI Chat Active';
+        p.textContent = 'Full AI Chat is ready! Ask me anything or type an editing command.';
+      } catch (err) {
+        console.error(err);
+        enableLlmBtn.textContent = 'Enable AI Chat';
+        statusSubtitle.textContent = '● Fast Mode • 100% Free';
+        p.textContent = 'Could not load Full AI Chat in this browser: ' + (err && err.message ? err.message : String(err)) + '. Fast Mode still works!';
+      } finally {
+        state.llmLoading = false;
+      }
+    });
+
+    // File Upload
     document.getElementById('upload-btn').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -255,6 +309,7 @@
       fileInput.value = '';
     });
 
+    // Image Commands
     async function runCommand(cmd) {
       if (!state.currentDataUrl) {
         addMessage({ sender: 'bot', text: 'Upload a photo first using the blue + button below!' });
@@ -268,10 +323,24 @@
         return;
       }
 
+      if (cmd === 'white-bg') {
+        addMessage({ sender: 'user', text: 'Add a white background' });
+        const img = await loadImageObj(state.currentDataUrl);
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+        state.currentDataUrl = c.toDataURL('image/png');
+        addMessage({ sender: 'bot', text: 'Added a crisp white background:', imgUrl: state.currentDataUrl, showDownloadBtn: true });
+        return;
+      }
+
       if (cmd === 'remove-bg') {
         state.busy = true;
         addMessage({ sender: 'user', text: 'Remove the background' });
-        const statusBubble = addMessage({ sender: 'bot', text: 'Loading AI engine in your browser... (first time takes ~10–20s on mobile)' });
+        const statusBubble = addMessage({ sender: 'bot', text: 'Loading upgraded AI engine (medium model)... first time takes ~15–25s on mobile.' });
         const p = statusBubble.querySelector('p');
 
         try {
@@ -302,7 +371,7 @@
           statusBubble.parentElement.remove();
           addMessage({
             sender: 'bot',
-            text: 'Done! Background removed:',
+            text: "Done! Background removed. Tip: tap '⬜ White BG' below if you want a clean studio background instead of transparent:",
             imgUrl: finalUrl,
             isTransparent: true,
             showDownloadBtn: true
@@ -363,29 +432,18 @@
       btn.addEventListener('click', () => runCommand(btn.dataset.cmd));
     });
 
-    function handleChatSubmit() {
+    // Smart Local Router + Optional Full LLM Fallback
+    async function handleChatSubmit() {
       const raw = chatInput.value.trim();
       if (!raw) return;
       chatInput.value = '';
       const q = raw.toLowerCase();
 
-      if (q.includes('remove') || q.includes('bg') || q.includes('background')) return runCommand('remove-bg');
-      if (q.includes('1:1') || q.includes('square')) return runCommand('crop-1-1');
-      if (q.includes('9:16') || q.includes('reel') || q.includes('tiktok')) return runCommand('crop-9-16');
-      if (q.includes('4:5') || q.includes('ig') || q.includes('insta')) return runCommand('crop-4-5');
-      if (q.includes('bw') || q.includes('black') || q.includes('gray')) return runCommand('filter-bw');
-      if (q.includes('pop') || q.includes('enhance') || q.includes('bright')) return runCommand('filter-pop');
-      if (q.includes('save') || q.includes('download')) return runCommand('download');
-
-      addMessage({ sender: 'user', text: raw });
-      addMessage({ sender: 'bot', text: "Try tapping one of the buttons below, or type: 'remove bg', 'crop 9:16', 'pop', 'bw', or 'download'." });
-    }
-
-    document.getElementById('send-btn').addEventListener('click', handleChatSubmit);
-    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleChatSubmit(); });
-    document.getElementById('reset-chat-btn').addEventListener('click', welcome);
-
-    welcome();
-  </script>
-</body>
-</html>
+      // 1. Editing command intent detection
+      if (state.currentDataUrl) {
+        if ((q.includes('white') && (q.includes('bg') || q.includes('back')))) return runCommand('white-bg');
+        if (q.includes('remove') || q.includes('cut out') || q.includes('cutout') || (q.includes('bg') && !q.includes('why'))) return runCommand('remove-bg');
+        if (q.includes('1:1') || q.includes('square')) return runCommand('crop-1-1');
+        if (q.includes('9:16') || q.includes('reel') || q.includes('tiktok')) return runCommand('crop-9-16');
+        if (q.includes('4:5') || q.includes('insta')) return runCommand('crop-4-5');
+        if (q.includes('bw') || q.includes('black and white') || q.includes('black & white') || q.includes('gray'))
